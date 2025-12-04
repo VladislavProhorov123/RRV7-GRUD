@@ -1,6 +1,7 @@
 import React from 'react'
 import { supabase } from '~/supabase-client'
 import type { Route } from '../+types/root'
+import { Link } from 'react-router'
 
 export async function loader() {
   const { data, error } = await supabase.from('items').select('*')
@@ -9,11 +10,25 @@ export async function loader() {
     return { error: error.message }
   }
 
-  return { data }
+  return { items: data }
 }
 
-export default function items({}: Route.ComponentProps) {
+export default function items({ loaderData }: Route.ComponentProps) {
+  const { error, items } = loaderData
   return (
-    <div>items</div>
+    <div>
+      <h2 className='text-2xl font-bold text-gray-800 mb-4'>List of Items</h2>
+      {error && <div className='bg-red-200 text-red-800 p-2 mb-4 rounded'>{error}</div>}
+      <ul className='space-y-4'>
+        {items.map((item) => (
+          <li className='p-4 bg-white rounded shadow'>
+            <Link to={"/"} className='block text-indigo-600'>
+            <span className='font-semibold text-xl'>{item.title}</span>
+            <p className='text-gray-700'>{item.description}</p>
+            </Link>
+            </li>
+        ))}
+    </ul>
+    </div >
   )
 }
